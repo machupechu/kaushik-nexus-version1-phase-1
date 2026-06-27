@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Enterprise IT Help Desk Ticketing System">
+    <title>Northstar IT Service Desk</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <section class="login-screen" id="loginScreen">
+      <div class="login-panel">
+        <div class="login-brand">
+          <img src="assets/logo.svg" alt="" width="48" height="48">
+          <div>
+            <p class="eyebrow">Northstar</p>
+            <h1>IT Service Desk Login</h1>
+          </div>
+        </div>
+        <form id="loginForm" class="login-form">
+          <label>
+            Email
+            <input id="loginEmail" type="email" autocomplete="username" required>
+          </label>
+          <label>
+            Password
+            <input id="loginPassword" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="button primary" type="submit">Sign In</button>
+          <p class="login-error" id="loginError" role="alert"></p>
+        </form>
+        <div class="login-accounts" aria-label="Demo login accounts">
+          <div>
+            <strong>Employee</strong>
+            <span>employee@northstar.example</span>
+            <span>employee123</span>
+          </div>
+          <div>
+            <strong>Service Desk Manager</strong>
+            <span>manager@northstar.example</span>
+            <span>manager123</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="app-shell" id="appShell" hidden>
+      <aside class="sidebar" aria-label="Primary navigation">
+        <a class="brand" href="#dashboard" aria-label="Northstar IT Service Desk home">
+          <img src="assets/logo.svg" alt="" width="38" height="38">
+          <span>
+            <strong>Northstar</strong>
+            <small>IT Service Desk</small>
+          </span>
+        </a>
+
+        <nav class="nav-list" id="primaryNav">
+          <a href="#dashboard" data-view="dashboard" class="active">Dashboard</a>
+          <a href="#tickets" data-view="tickets">Tickets</a>
+          <a href="#knowledge" data-view="knowledge">Knowledge Base</a>
+          <a href="#assets" data-view="assets">Assets</a>
+          <a href="#reports" data-view="reports">Reports</a>
+          <a href="#admin" data-view="admin">Admin</a>
+        </nav>
+
+        <div class="sidebar-card">
+          <span class="eyebrow">Signed in as</span>
+          <strong id="activeAgentName">Service Desk</strong>
+          <small id="activeAgentRole">Administrator</small>
+          <button class="button secondary sidebar-logout" id="logoutBtn" type="button">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="main-shell">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="pageEyebrow">Operations Console</p>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <div class="search-box">
+              <label class="sr-only" for="globalSearch">Search tickets</label>
+              <input id="globalSearch" type="search" aria-label="Search tickets, users, and assets">
+            </div>
+            <button class="button secondary" id="exportDataBtn" type="button">Export</button>
+            <label class="button secondary file-button" for="importDataInput">Import</label>
+            <input class="sr-only" id="importDataInput" type="file" accept="application/json">
+            <button class="button primary" id="newTicketBtn" type="button">New Ticket</button>
+          </div>
+        </header>
+
+        <main id="app" tabindex="-1"></main>
+      </div>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog class="modal" id="ticketDialog">
+      <form method="dialog" class="modal-panel" id="ticketForm">
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow" id="ticketFormMode">Create</p>
+            <h2 id="ticketDialogTitle">New Ticket</h2>
+          </div>
+          <button class="icon-button" value="cancel" type="submit" aria-label="Close dialog">x</button>
+        </header>
+        <div class="form-grid">
+          <input type="hidden" id="ticketId">
+          <label>
+            Title
+            <input id="ticketTitle" name="title" required maxlength="90">
+          </label>
+          <label>
+            Requester
+            <select id="ticketRequester" name="requesterId" required></select>
+          </label>
+          <label>
+            Category
+            <select id="ticketCategory" name="category" required></select>
+          </label>
+          <label>
+            Priority
+            <select id="ticketPriority" name="priority" required></select>
+          </label>
+          <label>
+            Impact
+            <select id="ticketImpact" name="impact" required></select>
+          </label>
+          <label>
+            Urgency
+            <select id="ticketUrgency" name="urgency" required></select>
+          </label>
+          <label>
+            Status
+            <select id="ticketStatus" name="status" required></select>
+          </label>
+          <label>
+            Assigned Agent
+            <select id="ticketAssignee" name="assigneeId" required></select>
+          </label>
+          <label>
+            Related Asset
+            <select id="ticketAsset" name="assetId"></select>
+          </label>
+          <label>
+            Due Date
+            <input id="ticketDueDate" name="dueDate" type="datetime-local" required>
+          </label>
+          <label class="span-2">
+            Description
+            <textarea id="ticketDescription" name="description" required rows="5"></textarea>
+          </label>
+        </div>
+        <footer class="modal-actions">
+          <button class="button secondary" value="cancel" type="submit">Cancel</button>
+          <button class="button primary" id="saveTicketBtn" value="default" type="submit">Save Ticket</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="articleDialog">
+      <form method="dialog" class="modal-panel" id="articleForm">
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow" id="articleFormMode">Create</p>
+            <h2 id="articleDialogTitle">Knowledge Article</h2>
+          </div>
+          <button class="icon-button" value="cancel" type="submit" aria-label="Close dialog">x</button>
+        </header>
+        <div class="form-grid">
+          <input type="hidden" id="articleId">
+          <label>
+            Title
+            <input id="articleTitle" required maxlength="100">
+          </label>
+          <label>
+            Category
+            <select id="articleCategory" required></select>
+          </label>
+          <label class="span-2">
+            Resolution Steps
+            <textarea id="articleBody" required rows="8"></textarea>
+          </label>
+        </div>
+        <footer class="modal-actions">
+          <button class="button secondary" value="cancel" type="submit">Cancel</button>
+          <button class="button primary" value="default" type="submit">Save Article</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
